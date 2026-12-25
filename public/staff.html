@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bistro · Kitchen Orders</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1c1c1e;--muted:#707070;--line:#e5e5e5;--bg:#f4f4f2;--accent:#ff8d6b;--ok:#1e7d4d;--warn:#c27c0e;--bad:#b3261e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+  header{background:var(--ink);color:#fff;padding:16px 26px;display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:5}
+  header h1{font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:600}
+  header .sub{font-size:13px;opacity:.7}
+  .live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+  .live i{width:8px;height:8px;border-radius:50%;background:#6fbf8e}
+  .live.off i{background:var(--bad);box-shadow:none}
+  .stats{display:flex;gap:12px;padding:18px 26px 0;flex-wrap:wrap}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 18px;min-width:140px}
+  .stat b{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:18px 26px 40px;align-items:start}
+  @media (max-width:900px){.board{grid-template-columns:1fr}}
+  .col h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+  .col h2 .n{color:var(--ink)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .card.fresh{border-left:4px solid var(--ink)}
+  .top{display:flex;justify-content:space-between;align-items:baseline}
+  .top b{font-size:18px}
+  .age{font-size:12px;font-weight:600;color:var(--muted)}
+  .age.late{color:var(--bad)}
+  .meta{font-size:13px;color:var(--muted);margin:4px 0 10px;line-height:1.5}
+  .badge{display:inline-block;font-size:12px;font-weight:600;margin-right:8px}
+  .b-del{color:#8a3b22}.b-req{color:#3b5a8a}.b-msg{color:var(--bad)}
+  .thread{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:13px}
+  .thread .m{padding:3px 0}.thread .m.staff{color:var(--muted)}
+  .reply{display:flex;gap:6px;margin-top:6px}.reply input{flex:1;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:13px Inter}.b-pick{color:var(--ok)}.b-sched{color:var(--warn)}
+  ul{list-style:none;border-top:1px dashed var(--line);padding-top:10px}
+  li{font-size:14px;padding:3px 0}
+  li small{display:block;color:var(--muted);font-size:12px;padding-left:22px}
+  li .q{display:inline-block;width:22px;font-weight:700}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+  .foot .tot{font-weight:700}
+  .actions{display:flex;gap:6px}
+  button{border:none;border-radius:6px;padding:9px 14px;font:700 13px Inter;cursor:pointer}
+  .go{background:var(--ink);color:#fff}.ready{background:var(--ink);color:#fff}
+  .x{background:none;color:var(--muted);text-decoration:underline;padding:9px 4px}
+  .empty{color:var(--muted);font-size:14px;padding:20px 0}
+  details{padding:0 26px 40px}
+  summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px}
+  table{width:100%;border-collapse:collapse;margin-top:10px;background:#fff;border-radius:12px;overflow:hidden;font-size:13px}
+  td,th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>The Bistro · Orders</h1><div class="sub">Courtyard · Residence Inn · SpringHill Suites, Houston Downtown</div></div>
+  <a href="/setup" style="margin-left:auto;color:#fff;opacity:.8;font-size:13px">Voice setup</a>
+  <div class="live" id="live" style="margin-left:18px"><i></i><span>Live</span></div>
+  <button class="go" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)" id="sound">Turn on sound alerts</button>
+</header>
+<div class="stats" id="stats"></div>
+<div class="board">
+  <div class="col"><h2>New <span class="n" id="nNew">0</span></h2><div id="colNew"></div></div>
+  <div class="col"><h2>Preparing <span class="n" id="nPrep">0</span></h2><div id="colPrep"></div></div>
+  <div class="col"><h2>Ready / Out for delivery <span class="n" id="nReady">0</span></h2><div id="colReady"></div></div>
+</div>
+<details><summary>Completed & canceled today</summary><table><thead><tr><th>Order</th><th>Guest</th><th>Type</th><th>Total</th><th>Status</th><th>Placed</th></tr></thead><tbody id="history"></tbody></table></details>
+
+<script>
+const $=id=>document.getElementById(id), money=n=>"$"+Number(n).toFixed(2);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let seen=null, soundOn=false, ctx, lastRaw=null, lastMinute=null, lastGuestMsgs=null;
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?"Sound alerts on":"Turn on sound alerts";if(soundOn){ctx=ctx||new AudioContext();beep()}};
+function beep(){if(!soundOn||!ctx)return;[0,.18].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.12)})}
+const mins=iso=>Math.floor((Date.now()-new Date(iso))/60000);
+
+function card(o,fresh){
+  const del=o.mode==="delivery", req=o.type==="request", age=mins(o.createdAt);
+  const where=del?(o.location&&o.location!=="Guest room"?o.location+(o.locationDetail?" ("+o.locationDetail+")":""):"Room "+o.guest.room):"";
+  const msgs=o.messages||[], unread=msgs.length&&msgs[msgs.length-1].from==="guest";
+  const next={received:["preparing",req?"Start":"Start preparing","go"],preparing:["ready",del?"Out for delivery":"Mark ready","ready"],ready:["completed",del?"Delivered":"Picked up","go"]}[o.status];
+  return `<div class="card ${fresh?'fresh':''}">
+    <div class="top"><b>#${esc(o.number)} · ${esc(o.guest.name)}</b><span class="age ${age>=20&&o.status!=='ready'?'late':''}">${age<1?'just now':age+' min ago'}</span></div>
+    <div class="meta">
+      <span class="badge ${req?'b-req':del?'b-del':'b-pick'}">${req?'Guest request':del?'Delivery: '+esc(where):'Pickup'}</span>${unread?'<span class="badge b-msg">New message</span>':''}${o.time!=="ASAP"?`<span class="badge b-sched">${esc(o.time)}</span>`:""}<br>
+      ${esc(o.guest.hotel)} · Room <b style="color:var(--ink)">${esc(o.guest.room)}</b>${o.guest.phone?` · ${esc(o.guest.phone)}`:""}<br>
+      ${esc(o.payment)}${o.utensils?" · Utensils":""}
+    </div>
+    <ul>${o.items.map(i=>`<li><span class="q">${i.qty}×</span>${esc(i.name)}${i.mods?`<small>${esc(i.mods)}</small>`:""}${i.note?`<small>Note: “${esc(i.note)}”</small>`:""}</li>`).join("")}</ul>
+    <div class="thread">${msgs.map(m=>`<div class="m ${m.from}"><b>${m.from==="staff"?"Staff":"Guest"}</b> ${esc(m.text)}</div>`).join("")}
+      <div class="reply"><input data-reply="${o.id}" placeholder="Reply to guest" onkeydown="if(event.key==='Enter')reply('${o.id}')"><button class="x" style="text-decoration:none;color:var(--ink);font-weight:600" onclick="reply('${o.id}')">Send</button></div></div>
+    <div class="foot"><span class="tot">${req?"Complimentary":money(o.totals.total)}</span>
+      <div class="actions">${o.status!=="ready"?`<button class="x" onclick="setStatus('${o.id}','canceled')">Cancel</button>`:""}${next?`<button class="${next[2]}" onclick="setStatus('${o.id}','${next[0]}')">${next[1]}</button>`:""}</div></div>
+  </div>`;
+}
+async function reply(id){
+  const el=document.querySelector(`[data-reply="${id}"]`), text=el.value.trim(); if(!text)return;
+  el.value="";
+  await fetch('/api/orders/'+id+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from:'staff',text})});
+  lastRaw=null; load();
+}
+async function setStatus(id,status){
+  if(status==="canceled"&&!confirm("Cancel this order?"))return;
+  await fetch('/api/orders/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+  lastRaw=null; load();
+}
+async function load(){
+  try{
+    const r=await fetch('/api/staff/orders'); const raw=await r.text(); const all=JSON.parse(raw);
+    $('live').classList.remove('off');
+    const minute=Math.floor(Date.now()/60000);
+    if(raw===lastRaw&&minute===lastMinute)return; lastRaw=raw; lastMinute=minute;
+    const ids=new Set(all.map(o=>o.id)), fresh=seen?all.filter(o=>!seen.has(o.id)).map(o=>o.id):[];
+    const guestMsgs=all.reduce((n,o)=>n+(o.messages||[]).filter(m=>m.from==="guest").length,0);
+    if(fresh.length||(lastGuestMsgs!==null&&guestMsgs>lastGuestMsgs))beep(); seen=ids; lastGuestMsgs=guestMsgs;
+    const by=s=>all.filter(o=>o.status===s).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+    const cols=[["colNew","nNew","received"],["colPrep","nPrep","preparing"],["colReady","nReady","ready"]];
+    const drafts={}, focused=document.activeElement?.dataset?.reply;
+    document.querySelectorAll('[data-reply]').forEach(i=>{if(i.value)drafts[i.dataset.reply]=i.value});
+    cols.forEach(([c,n,s])=>{const l=by(s);$(n).textContent=l.length;$(c).innerHTML=l.length?l.map(o=>card(o,fresh.includes(o.id))).join(""):`<div class="empty">None</div>`});
+    Object.entries(drafts).forEach(([id,v])=>{const i=document.querySelector(`[data-reply="${id}"]`);if(i)i.value=v});
+    if(focused)document.querySelector(`[data-reply="${focused}"]`)?.focus();
+    const today=new Date().toDateString(), t=all.filter(o=>new Date(o.createdAt).toDateString()===today);
+    const sales=t.filter(o=>o.status!=="canceled").reduce((s,o)=>s+o.totals.total,0);
+    const open=t.filter(o=>["received","preparing","ready"].includes(o.status)).length;
+    $('stats').innerHTML=`<div class="stat"><b>${t.filter(o=>o.type!=="request").length}</b><span>Orders today</span></div><div class="stat"><b>${money(sales)}</b><span>Sales today</span></div><div class="stat"><b>${open}</b><span>Open now</span></div><div class="stat"><b>${t.filter(o=>o.mode==='delivery'&&o.type!=='request').length}</b><span>Deliveries</span></div><div class="stat"><b>${t.filter(o=>o.type==='request').length}</b><span>Guest requests</span></div>`;
+    $('history').innerHTML=t.filter(o=>["completed","canceled"].includes(o.status)).map(o=>`<tr><td>#${esc(o.number)}</td><td>${esc(o.guest.name)} · ${esc(o.guest.room)}</td><td>${o.type==='request'?'request':o.mode}</td><td>${money(o.totals.total)}</td><td>${o.status}</td><td>${new Date(o.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</td></tr>`).join("")||`<tr><td colspan="6" style="color:var(--muted)">None yet</td></tr>`;
+  }catch{$('live').classList.add('off')}
+}
+load(); setInterval(load,3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Courtyard Houston Downtown/Convention Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1c1c1c;--muted:#6b6b6b;--line:#e3e3e3;--soft:#f5f5f5;--bronze:#a2702f;--bronze-dk:#875c24;--dark:#1c1c1c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.5}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .thin{font-family:Jost,Inter,sans-serif;font-weight:300}
+  .label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+
+  /* top bar */
+  .topbar{background:var(--dark);color:#fff;height:56px;position:sticky;top:0;z-index:30}
+  .topbar .wrap{height:100%;display:flex;align-items:center;gap:22px}
+  .topbar nav{display:flex;gap:22px;font-size:14px}
+  .topbar nav a{text-decoration:none;opacity:.85}.topbar nav a:hover{opacity:1}
+  .topbar .right{margin-left:auto;display:flex;gap:12px;align-items:center}
+  .tb-btn{border:1px solid rgba(255,255,255,.45);background:none;color:#fff;border-radius:24px;padding:8px 16px;font:500 13px Inter;cursor:pointer;text-decoration:none;display:inline-flex;gap:8px;align-items:center}
+  .tb-btn.solid{background:#fff;color:var(--ink);border-color:#fff}
+  @media (max-width:860px){.topbar nav{display:none}}
+
+  /* property header */
+  .phead{border-bottom:1px solid var(--line)}
+  .phead .wrap{display:grid;grid-template-columns:300px 1fr;gap:0;align-items:center;padding-top:26px;padding-bottom:26px}
+  .brandmark{padding-right:28px;border-right:1px solid var(--line)}
+  .brandmark .word{font-family:Jost,sans-serif;font-weight:400;letter-spacing:.32em;font-size:26px;color:var(--bronze)}
+  .brandmark .sub{font-size:12px;color:var(--muted);margin-top:4px}
+  .phead h1{font-size:34px;line-height:1.15;padding-left:28px}
+  .phead .addr{padding-left:28px;font-size:14px;color:var(--muted);margin-top:6px}
+  @media (max-width:760px){.phead .wrap{grid-template-columns:1fr;gap:16px}.brandmark{border:none;padding:0}.phead h1,.phead .addr{padding-left:0}.phead h1{font-size:26px}}
+
+  /* hero */
+  .hero{position:relative;height:560px;overflow:hidden;background:#333}
+  .slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .8s}
+  .slide.on{opacity:1}
+  .hero-ctrl{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.55);border-radius:30px;padding:8px 14px;color:#fff}
+  .hero-ctrl button{background:none;border:none;color:#fff;cursor:pointer;display:grid;place-items:center;width:28px;height:28px}
+  .dots{display:flex;gap:7px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45)}.dots i.on{background:#fff}
+  @media (max-width:760px){.hero{height:340px}}
+
+  /* booking bar */
+  .book{position:relative;z-index:5;margin-top:-46px}
+  .bookbar{background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.14);display:grid;grid-template-columns:1.2fr 1fr 1fr auto;align-items:stretch;overflow:hidden}
+  .bookbar .f{padding:14px 20px;border-right:1px solid var(--line)}
+  .bookbar .f span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .bookbar .f b{font-weight:500;font-size:15px}
+  .bookbar .f input{border:none;font:500 15px Inter;width:100%;padding:2px 0;background:none;color:var(--ink)}
+  .bookbar a.cta{background:var(--bronze);color:#fff;text-decoration:none;font-weight:600;font-size:15px;display:flex;align-items:center;padding:0 34px}
+  .bookbar a.cta:hover{background:var(--bronze-dk)}
+  @media (max-width:760px){.bookbar{grid-template-columns:1fr 1fr}.bookbar .f:first-child{grid-column:1/-1}.bookbar a.cta{grid-column:1/-1;justify-content:center;padding:16px}}
+
+  section{padding:72px 0}
+  .welcome{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .welcome h2{font-size:38px;line-height:1.15;margin-top:12px}
+  .welcome p{color:#3d3d3d;font-size:16px;margin-bottom:14px}
+  @media (max-width:860px){.welcome{grid-template-columns:1fr;gap:20px}.welcome h2{font-size:30px}}
+
+  /* service band */
+  .service{background:var(--soft)}
+  .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px}
+  .svc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:26px;display:flex;flex-direction:column}
+  .svc .ico{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--bronze);margin-bottom:16px}
+  .svc h3{font-size:19px;font-weight:600;margin-bottom:6px}
+  .svc p{color:var(--muted);font-size:14px;flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:24px;padding:11px 20px;font:600 14px Inter;cursor:pointer;text-decoration:none;border:1px solid var(--ink);background:#fff;color:var(--ink);margin-top:18px;align-self:flex-start}
+  .btn.dark{background:var(--ink);color:#fff}
+  .btn.bronze{background:var(--bronze);border-color:var(--bronze);color:#fff}
+  @media (max-width:860px){.svc-grid{grid-template-columns:1fr}}
+
+  h2.sec{font-size:34px;line-height:1.2}
+  .sec-head{display:flex;justify-content:space-between;align-items:end;gap:20px}
+  .arrows{display:flex;gap:10px}
+  .arrows button{width:42px;height:42px;border-radius:50%;border:1px solid var(--ink);background:#fff;cursor:pointer;display:grid;place-items:center}
+
+  /* rooms */
+  .rooms{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:28px;padding-bottom:6px;scrollbar-width:none}
+  .room{min-width:360px;scroll-snap-align:start;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .room .img{height:240px;background-size:cover;background-position:center;background-color:#ddd}
+  .room .t{padding:18px 20px 22px}
+  .room h3{font-size:18px;font-weight:600}
+  .room p{font-size:14px;color:var(--muted);margin-top:4px}
+  .room a{display:inline-block;margin-top:12px;font-weight:600;font-size:14px}
+  @media (max-width:500px){.room{min-width:85%}}
+
+  /* amenities */
+  .tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-top:24px}
+  .tabs button{border:none;background:none;padding:12px 0;font:500 15px Inter;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  .tabs button.on{color:var(--ink);border-color:var(--ink)}
+  .amen{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:8px}
+  .amen div{padding:20px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;font-size:15px}
+  .amen svg{color:var(--bronze);flex-shrink:0;margin-top:1px}
+  .amen small{display:block;color:var(--muted);font-size:13px}
+  @media (max-width:860px){.amen{grid-template-columns:1fr 1fr}}
+
+  .info{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:28px}
+  .info h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+  .info p{font-size:14px;color:#3d3d3d;margin-bottom:4px}
+  @media (max-width:860px){.info{grid-template-columns:1fr 1fr}}
+
+  /* dining */
+  .dining{display:grid;grid-template-columns:1.1fr 1fr;min-height:440px}
+  .dining .img{background:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400&q=70') center/cover,#3b3330}
+  .dining .t{background:var(--dark);color:#fff;padding:60px 56px;display:flex;flex-direction:column;justify-content:center}
+  .dining h2{font-size:34px;margin:12px 0 14px}
+  .dining p{opacity:.85;font-size:15px}
+  .dining .hours{margin-top:20px;font-size:14px;opacity:.85;line-height:1.8}
+  .dining .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .dining .btn{border-color:#fff;background:transparent;color:#fff}
+  .dining .btn.bronze{background:var(--bronze);border-color:var(--bronze)}
+  @media (max-width:860px){.dining{grid-template-columns:1fr}.dining .img{height:260px}.dining .t{padding:40px 24px}}
+
+  /* location */
+  .loc{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;align-items:start}
+  .loc h3{font-size:20px;font-weight:600;margin:12px 0 6px}
+  .loc p{font-size:15px;color:#3d3d3d}
+  .loc ul{list-style:none;margin-top:18px;border-top:1px solid var(--line)}
+  .loc li{padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;display:flex;justify-content:space-between}
+  .map{height:340px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .map iframe{width:100%;height:100%;border:0}
+  @media (max-width:860px){.loc{grid-template-columns:1fr}}
+
+  /* faq */
+  .faq{margin-top:24px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;padding:20px 0;font-size:16px;font-weight:500;display:flex;justify-content:space-between;gap:20px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-size:22px;font-weight:300;line-height:1}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq p{padding:0 0 20px;color:#3d3d3d;font-size:15px;max-width:760px}
+
+  footer{background:var(--dark);color:#fff;padding:56px 0 34px;margin-top:40px}
+  .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+  footer h4{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+  footer p,footer a{font-size:14px;opacity:.8;text-decoration:none;display:block;margin-bottom:6px}
+  .fine{border-top:1px solid rgba(255,255,255,.15);margin-top:40px;padding-top:20px;font-size:12px;opacity:.6}
+  @media (max-width:760px){.fgrid{grid-template-columns:1fr}}
+
+  /* sticky mobile CTA */
+  .mcta{display:none}
+  @media (max-width:760px){.mcta{display:block;position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#fff;border-top:1px solid var(--line);z-index:25}
+    .mcta a{display:block;text-align:center;background:var(--bronze);color:#fff;text-decoration:none;font-weight:600;border-radius:24px;padding:13px}
+    body{padding-bottom:70px}}
+
+  /* voice widget */
+  .vfab{position:fixed;right:24px;bottom:24px;z-index:40;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border:none;border-radius:30px;padding:13px 20px 13px 16px;font:600 14px Inter;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  @media (max-width:760px){.vfab{bottom:84px;right:16px}}
+  .vpanel{position:fixed;right:24px;bottom:90px;width:360px;max-width:calc(100vw - 32px);background:#fff;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.25);z-index:41;display:none;flex-direction:column;overflow-y:auto;max-height:calc(100vh - 110px)}
+  .vpanel.open{display:flex}
+  @media (max-width:760px){.vpanel{right:16px;bottom:150px}}
+  .vhead{background:var(--ink);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:flex-start}
+  .vhead b{font-size:16px;display:block}.vhead span{font-size:13px;opacity:.75}
+  .vhead button{background:none;border:none;color:#fff;cursor:pointer}
+  .vbody{padding:22px 20px;text-align:center}
+  .orb{width:92px;height:92px;border-radius:50%;margin:4px auto 14px;border:1px solid var(--line);display:grid;place-items:center;color:var(--bronze);position:relative}
+  .orb::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--bronze);opacity:0;transform:scale(.9);transition:all .3s}
+  .orb.talking::before{opacity:.6;transform:scale(1)}
+  .bars{display:flex;gap:4px;height:22px;align-items:center;justify-content:center;margin-bottom:10px}
+  .bars i{width:4px;height:4px;background:var(--ink);border-radius:2px;transition:height .1s}
+  .vstatus{font-size:14px;color:var(--muted);min-height:21px}
+  .vtrans{max-height:150px;overflow-y:auto;text-align:left;font-size:13px;line-height:1.45;margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:none}
+  .vtrans p{margin-bottom:6px}.vtrans b{font-weight:600}
+  .vfoot{padding:0 20px 20px;display:flex;gap:10px}
+  .vfoot button{flex:1;border-radius:24px;padding:12px;font:600 14px Inter;cursor:pointer;border:1px solid var(--ink)}
+  .vstart{background:var(--bronze);border-color:var(--bronze)!important;color:#fff}
+  .vend{background:#fff;color:var(--ink);display:none}
+  .vnote{font-size:11px;color:var(--muted);padding:0 20px 16px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <nav><a href="#overview">Overview</a><a href="#rooms">Accommodations</a><a href="#dining">Dining</a><a href="#amenities">Amenities</a><a href="#location">Location</a><a href="#faq">FAQ</a></nav>
+  <div class="right">
+    <a class="tb-btn" href="/order">Order food</a>
+    <button class="tb-btn solid" onclick="openVoice()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Talk to us</button>
+  </div>
+</div></div>
+
+<header class="phead"><div class="wrap">
+  <div class="brandmark"><div class="label" style="color:var(--bronze)">Downtown Houston</div><div class="sub">Hotel · The Bistro · Guest services</div></div>
+  <div><h1 class="thin">Courtyard Houston Downtown/Convention Center</h1>
+  <div class="addr">916 Dallas Street, Houston, Texas 77002 · +1 832-366-1600</div></div>
+</div></header>
+
+<div class="hero" id="hero">
+  <div class="slide on" style="background-image:url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=2000&q=70')"></div>
+  <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=2000&q=70')"></div>
+  <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1590490360182-c33d57733427?w=2000&q=70')"></div>
+  <div class="hero-ctrl">
+    <button aria-label="Previous photo" onclick="slide(-1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+    <button aria-label="Next photo" onclick="slide(1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<div class="book"><div class="wrap">
+  <div class="bookbar">
+    <div class="f"><span>Destination</span><b>Courtyard Houston Downtown</b></div>
+    <div class="f"><span>Check-in</span><input type="date" id="ci"></div>
+    <div class="f"><span>Check-out</span><input type="date" id="co"></div>
+    <a class="cta" target="_blank" rel="noopener" href="https://www.marriott.com/en-us/hotels/houdt-courtyard-houston-downtown-convention-center/overview/">Check availability</a>
+  </div>
+</div></div>
+
+<section id="overview"><div class="wrap welcome">
+  <div>
+    <div class="label" style="color:var(--bronze)">Welcome</div>
+    <h2 class="thin">Your base in Downtown Houston, steps from the convention center</h2>
+  </div>
+  <div>
+    <p>Set in the restored 1921 Humble Oil Building, Courtyard Houston Downtown/Convention Center puts you a short walk from the George R. Brown Convention Center, Minute Maid Park and Discovery Green.</p>
+    <p>Rooms and suites come with free Wi-Fi and a proper workspace. Start the day at the Bistro, unwind by the outdoor pool, and keep your routine in the 24-hour fitness center.</p>
+    <p>Now you can order from the Bistro and the market from your phone, and get help any time by talking to our voice assistant.</p>
+  </div>
+</div></section>
+
+<section class="service" id="service"><div class="wrap">
+  <div class="label" style="color:var(--bronze)">Guest services</div>
+  <h2 class="sec thin" style="margin-top:10px">Everything you need, without the wait</h2>
+  <div class="svc-grid">
+    <div class="svc">
+      <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+      <h3>Order from the Bistro</h3>
+      <p>Breakfast, dinner and drinks from the Bistro, plus snacks from the 24-hour market. Pick up at the lobby counter or have it delivered to your room, the lobby or the pool deck.</p>
+      <a class="btn dark" href="/order">Start an order</a>
+    </div>
+    <div class="svc">
+      <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      <h3>Talk to the front desk</h3>
+      <p>Ask about parking, pets, accessibility or the area, request a room, or get help during your stay. Our voice assistant answers around the clock.</p>
+      <button class="btn bronze" onclick="openVoice()">Start a voice call</button>
+    </div>
+    <div class="svc">
+      <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20h16M6 20V9l6-4 6 4v11"/><path d="M10 20v-5h4v5"/></svg></div>
+      <h3>Guest requests</h3>
+      <p>Extra towels, pillows, a toiletry kit, a crib or housekeeping. Complimentary items are delivered to your room.</p>
+      <a class="btn" href="/order#requests">Make a request</a>
+    </div>
+  </div>
+</div></section>
+
+<section id="rooms"><div class="wrap">
+  <div class="sec-head"><h2 class="sec thin">Rooms &amp; Suites</h2>
+    <div class="arrows"><button aria-label="Previous rooms" onclick="roomList.scrollBy({left:-380,behavior:'smooth'})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Next rooms" onclick="roomList.scrollBy({left:380,behavior:'smooth'})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+  <div class="rooms" id="roomList">
+    <div class="room"><div class="img" style="background-image:url('https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=900&q=70')"></div><div class="t"><h3>Guest Room</h3><p>King or two queens, ergonomic workspace, free Wi-Fi.</p><a target="_blank" rel="noopener" href="https://www.marriott.com/en-us/hotels/houdt-courtyard-houston-downtown-convention-center/overview/">View rates</a></div></div>
+    <div class="room"><div class="img" style="background-image:url('https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=900&q=70')"></div><div class="t"><h3>Larger Guest Room</h3><p>Extra space to spread out, with a sitting area.</p><a target="_blank" rel="noopener" href="https://www.marriott.com/en-us/hotels/houdt-courtyard-houston-downtown-convention-center/overview/">View rates</a></div></div>
+    <div class="room"><div class="img" style="background-image:url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=900&q=70')"></div><div class="t"><h3>Suite</h3><p>Separate living area and sofa bed, ideal for longer stays.</p><a target="_blank" rel="noopener" href="https://www.marriott.com/en-us/hotels/houdt-courtyard-houston-downtown-convention-center/overview/">View rates</a></div></div>
+    <div class="room"><div class="img" style="background-image:url('https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=900&q=70')"></div><div class="t"><h3>Accessible Guest Room</h3><p>Mobility-accessible rooms available on request.</p><a target="_blank" rel="noopener" href="https://www.marriott.com/en-us/hotels/houdt-courtyard-houston-downtown-convention-center/overview/">View rates</a></div></div>
+  </div>
+</div></section>
+
+<section id="amenities" style="padding-top:20px"><div class="wrap">
+  <h2 class="sec thin">Featured amenities</h2>
+  <div class="tabs" id="amenTabs"><button class="on" data-t="property">Property</button><button data-t="room">Room</button><button data-t="services">Services</button></div>
+  <div class="amen" id="amen"></div>
+
+  <div class="info">
+    <div><h4>Hotel information</h4><p>Check-in: 4:00 pm</p><p>Check-out: 12:00 pm</p><p>Minimum check-in age: 21</p><p>Smoke-free property</p></div>
+    <div><h4>Pet policy</h4><p>Pets welcome</p><p>Non-refundable fee: $100 per stay</p><p>Up to 2 pets per room</p></div>
+    <div><h4>Parking</h4><p>Valet only</p><p>Overnight: $55 + tax</p><p>Oversized (19+ ft): $65 + tax</p><p>Day use: $30 + tax · max height 6'8"</p></div>
+    <div><h4>Front desk</h4><p>Open 24 hours</p><p>+1 832-366-1600</p><p><a href="#" onclick="openVoice();return false">Or talk to our voice assistant</a></p></div>
+  </div>
+</div></section>
+
+<section id="dining" style="padding:0"><div class="dining">
+  <div class="img"></div>
+  <div class="t">
+    <div class="label" style="opacity:.7">Dining</div>
+    <h2 class="thin">The Bistro</h2>
+    <p>Breakfast and dinner with healthy options, coffee drinks to start your day, and cocktails in the evening. Now available to order ahead for pickup or delivery anywhere in the hotel.</p>
+    <div class="hours">Breakfast: Mon–Fri 6:00–10:00 am, Sat–Sun 7:00–11:00 am<br>Dinner: daily 5:00–10:00 pm<br>Market: open 24 hours</div>
+    <div class="btns"><a class="btn bronze" href="/order">Order now</a></div>
+  </div>
+</div></section>
+
+<section id="location"><div class="wrap loc">
+  <div>
+    <div class="label" style="color:var(--bronze)">Our location</div>
+    <h3>Courtyard Houston Downtown/Convention Center</h3>
+    <p>916 Dallas Street, Houston, Texas 77002</p>
+    <p>Tel: +1 832-366-1600</p>
+    <ul>
+      <li><span>George R. Brown Convention Center</span><span>Walking distance</span></li>
+      <li><span>William P. Hobby Airport (HOU)</span><span>Rideshare or taxi</span></li>
+      <li><span>George Bush Intercontinental (IAH)</span><span>Rideshare or taxi</span></li>
+    </ul>
+  </div>
+  <div class="map"><iframe title="Map of 916 Dallas Street, Houston" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-95.3720%2C29.7530%2C-95.3580%2C29.7620&layer=mapnik&marker=29.7575%2C-95.3650"></iframe></div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+  <h2 class="sec thin">Frequently asked questions</h2>
+  <div class="faq">
+    <details><summary>What are the check-in and check-out times?</summary><p>Check-in is at 4:00 pm and check-out is at 12:00 pm. Guests must be at least 21 to check in.</p></details>
+    <details><summary>Does the hotel allow pets?</summary><p>Yes. Up to two pets per room, with a non-refundable fee of $100 per stay.</p></details>
+    <details><summary>What are the parking options?</summary><p>Valet only: $55 plus tax overnight, $65 plus tax for oversized vehicles (19 ft and up), and $30 plus tax for day use. Maximum vehicle height is 6'8".</p></details>
+    <details><summary>Can I order food to my room?</summary><p>Yes. Order from the Bistro and the 24-hour market online or by voice, then pick it up at the lobby counter or have it delivered to your room, the lobby or the pool deck for a $5 delivery fee.</p></details>
+    <details><summary>Does the hotel offer free breakfast?</summary><p>Breakfast at the Bistro is available for an additional charge: Monday–Friday 6:00–10:00 am and Saturday–Sunday 7:00–11:00 am.</p></details>
+    <details><summary>Is there in-room Wi-Fi?</summary><p>Yes, Wi-Fi is complimentary throughout the hotel.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div><h4>Courtyard Houston Downtown/Convention Center</h4><p>916 Dallas Street, Houston, Texas 77002</p><p>Tel: +1 832-366-1600</p></div>
+    <div><h4>Explore</h4><a href="#overview">Overview</a><a href="#rooms">Accommodations</a><a href="#dining">Dining</a><a href="#location">Location</a></div>
+    <div><h4>Guest services</h4><a href="/order">Order food</a><a href="/order#requests">Guest requests</a><a href="#" onclick="openVoice();return false">Talk to the front desk</a></div>
+  </div>
+  <div class="fine">Concept site prepared for the property. Not an official Marriott International website. Room bookings are made on marriott.com.</div>
+</div></footer>
+
+<div class="mcta"><a target="_blank" rel="noopener" href="https://www.marriott.com/en-us/hotels/houdt-courtyard-houston-downtown-convention-center/overview/">Check availability</a></div>
+
+<!-- Voice assistant -->
+<button class="vfab" id="vfab" onclick="toggleVoice()">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+  <span id="vfabT">Talk to us</span>
+</button>
+<div class="vpanel" id="vpanel" role="dialog" aria-label="Voice assistant">
+  <div class="vhead"><div><b>Front Desk</b><span>Questions, booking requests and help during your stay</span></div>
+    <button aria-label="Close" onclick="toggleVoice(false)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="vbody">
+    <div class="orb" id="orb"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+    <div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="vstatus" id="vstatus">Tap Start call and allow microphone access.</div>
+    <div class="vtrans" id="vtrans"></div>
+  </div>
+  <div class="vfoot"><button class="vstart" id="vstart" onclick="startCall()">Start call</button><button class="vend" id="vend" onclick="endCall()">End call</button></div>
+  <div class="vnote">You're speaking with the hotel's virtual assistant. Calls may be recorded.</div>
+</div>
+
+<script>
+/* hero carousel */
+let si=0; const slides=[...document.querySelectorAll('.slide')], dots=[...document.querySelectorAll('#dots i')];
+function slide(d){si=(si+d+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('on',i===si));dots.forEach((x,i)=>x.classList.toggle('on',i===si))}
+setInterval(()=>slide(1),7000);
+
+/* dates default: tonight → tomorrow */
+const today=new Date(), tm=new Date(Date.now()+864e5), iso=d=>d.toISOString().slice(0,10);
+ci.value=iso(today); co.value=iso(tm); ci.min=iso(today);
+
+/* amenities */
+const ICON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const AMEN={
+  property:[["Restaurant on-site","The Bistro"],["Convenience store","24-hour market"],["Outdoor pool",""],["Fitness center","24 hours, complimentary"],["Business center",""],["Meeting space",""],["On-site laundry",""],["Smoke-free property",""]],
+  room:[["Free Wi-Fi",""],["Ergonomic workspace",""],["Mobile food ordering","Pickup or delivery"],["Guest requests","Towels, toiletries, housekeeping"]],
+  services:[["Front desk","24 hours"],["Valet parking","$55 overnight"],["Voice assistant","Orders and questions, 24/7"],["Pet friendly","$100 per stay"],["Room delivery","Room, lobby, pool deck"]]
+};
+function amen(t){amenTabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.getElementById('amen').innerHTML=AMEN[t].map(([a,s])=>`<div>${ICON}<span>${a}${s?`<small>${s}</small>`:""}</span></div>`).join('')}
+amenTabs.querySelectorAll('button').forEach(b=>b.onclick=()=>amen(b.dataset.t)); amen('property');
+
+/* voice assistant (Retell web call) */
+let client=null, inCall=false, transcript=[];
+const panel=$('vpanel'), statusEl=$('vstatus'), bars=[...document.querySelectorAll('#bars i')];
+function $(id){return document.getElementById(id)}
+function toggleVoice(force){const open=force??!panel.classList.contains('open');panel.classList.toggle('open',open)}
+function openVoice(){toggleVoice(true)}
+function setStatus(t){statusEl.textContent=t}
+function setBars(level){bars.forEach((b,i)=>{b.style.height=Math.max(4,Math.round(level*22*(0.5+Math.abs(Math.sin(Date.now()/120+i)))))+"px"})}
+
+async function startCall(){
+  $('vstart').disabled=true; setStatus("Allow microphone access to start…");
+  try{
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop())}
+    catch(m){throw new Error("Microphone access is blocked. Allow the microphone for this site, then try again.")}
+    setStatus("Connecting…");
+    const r=await fetch('/api/voice/web-call',{method:'POST'});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||"The voice assistant isn't available right now.");
+    const { RetellWebClient } = await import('https://esm.sh/retell-client-js-sdk@3');
+    client=new RetellWebClient();
+    let lastLoud=0;
+    client.on('call_started',()=>{inCall=true;setStatus("Connected. Go ahead and speak.");$('vstart').style.display='none';$('vend').style.display='block';$('vfabT').textContent="On call"});
+    client.on('audio',a=>{let s=0,n=0;for(let i=0;i<a.length;i+=32){s+=Math.abs(a[i]);n++}const lvl=Math.min(1,(s/n)*8);setBars(lvl);
+      const talking=lvl>0.08; if(talking)lastLoud=Date.now();
+      $('orb').classList.toggle('talking',talking||Date.now()-lastLoud<400);
+      if(inCall)setStatus(Date.now()-lastLoud<400?"Assistant is speaking":"Listening")});
+    client.on('update',u=>{if(!u||!u.transcript)return;const t=$('vtrans');t.style.display='block';
+      t.innerHTML=u.transcript.slice(-8).map(x=>`<p><b>${x.role==='agent'?'Assistant':'You'}:</b> ${esc(x.content)}</p>`).join('');t.scrollTop=t.scrollHeight});
+    client.on('call_ended',()=>finish("Call ended. Thank you."));
+    client.on('error',e=>{console.error(e);finish(micMsg(e)||"The call dropped. Please try again.")});
+    await client.startCall({callId:d.call_id,accessToken:d.access_token,transport:d.transport,iceServers:d.ice_servers,emitRawAudioSamples:true});
+  }catch(e){setStatus(micMsg(e)||e.message||"The call couldn't start. Please try again.");$('vstart').disabled=false}
+}
+function micMsg(e){const t=String(e&&(e.name||'')+' '+(e.message||e));return /NotAllowed|Permission|NotFound|microphone/i.test(t)?"Microphone access is blocked. Allow the microphone for this site, then try again.":""}
+function endCall(){client&&client.stopCall()}
+function finish(msg){inCall=false;setStatus(msg);$('orb').classList.remove('talking');setBars(0);
+  $('vstart').style.display='block';$('vstart').disabled=false;$('vend').style.display='none';$('vfabT').textContent="Talk to us"}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+</script>
+</body>
+</html>

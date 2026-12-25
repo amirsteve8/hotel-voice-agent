@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bistro · Mobile Dining</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1c1c1e; --ink:#1c1c1e; --muted:#707070; --line:#e5e5e5; --bg:#fff; --soft:#f4f4f4;
+    --accent:#1c1c1e; --accent-dk:#1c1c1e; --brass:#8a6d3b; --ok:#2f5d46;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:#f2f1ee;color:var(--ink);min-height:100vh}
+  .phone{max-width:560px;height:100vh;margin:0 auto;background:var(--bg);overflow:hidden;position:relative;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  @media (max-width:560px){.phone{border:none}}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+  .screen.active{display:flex}
+  .scroll{flex:1;overflow-y:auto;padding-bottom:110px}
+  .serif{font-family:"Playfair Display",Georgia,serif}
+  .muted{color:var(--muted)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+  .topbar h2{font-size:16px;font-weight:600}
+  .icon-btn{border:none;background:none;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;color:var(--ink)}
+  .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+
+  /* HOME */
+  .hero{height:260px;position:relative;color:#fff;padding:18px;display:flex;flex-direction:column;justify-content:space-between;
+    background:linear-gradient(to bottom,rgba(0,0,0,.15),rgba(0,0,0,.75)),
+    url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=70') center/cover,#3b3330}
+  .hero .row{display:flex;justify-content:space-between;align-items:center}
+  .hotelname{font-size:13px;font-weight:500;opacity:.9}
+  .hero h1{font-size:30px;line-height:1.1;font-weight:600}
+  .hero p{font-size:14px;opacity:.9;margin-top:6px}
+  .section{padding:20px 18px 0}
+  .mode{display:grid;grid-template-columns:1fr 1fr;border:1px solid #cfcfcf;border-radius:6px;overflow:hidden}
+  .mode button{border:none;background:#fff;padding:12px 6px;font:600 14px Inter;cursor:pointer;color:var(--muted)}
+  .mode button.on{background:var(--ink);color:#fff}
+  .mode small{display:block;font-weight:500;font-size:11px;margin-top:2px}
+  .info{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .info .ic{width:24px;color:var(--muted);display:grid;place-items:center}
+  .sh{font-size:15px;font-weight:600;margin-bottom:10px}
+  .info b{font-size:14px;display:block}
+  .info span{font-size:13px;color:var(--muted)}
+  .link{color:var(--ink);font-weight:600;font-size:13px;text-decoration:underline;cursor:pointer;margin-left:auto;white-space:nowrap}
+  .outlets{display:flex;gap:12px;overflow-x:auto;padding:4px 0 6px}
+  .outlet{min-width:210px;border-radius:6px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
+  .outlet .img{height:110px;background-size:cover;background-position:center;background-color:#d8cfc6}
+  .outlet .t{padding:10px 12px}
+  .outlet b{font-size:15px}
+  .status{font-size:12px;font-weight:600}
+  .status.open{color:var(--ok)}.status.closed{color:#b3261e}
+
+  /* MENU */
+  .menuhead{padding:16px 18px 0}
+  .menuhead h1{font-size:26px}
+  .cats{display:flex;gap:22px;overflow-x:auto;padding:0 18px;border-bottom:1px solid var(--line);position:sticky;top:57px;background:#fff;z-index:4}
+  .cats button{border:none;background:none;padding:14px 0;font:600 14px Inter;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  .cats button.on{color:var(--ink);border-color:var(--ink)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 18px}
+  .tile{cursor:pointer}
+  .tile .img{aspect-ratio:1/1;border-radius:4px;background-size:cover;background-position:center;background-color:var(--soft);position:relative;display:grid;place-items:center;font-size:42px}
+  .tile .plus{display:none}
+  .tile .inc{position:absolute;right:8px;bottom:8px;min-width:28px;height:28px;border-radius:4px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;padding:0 8px}
+  .tile b{display:block;font-size:14px;margin-top:8px;line-height:1.3}
+  .tile span{font-size:13px;color:var(--muted)}
+  .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;background:#fff3ee;color:var(--accent-dk);border-radius:4px;padding:2px 6px;margin-top:4px}
+
+  /* bottom CTA */
+  .cta{position:absolute;left:0;right:0;bottom:0;padding:14px 18px 26px;background:#fff;border-top:1px solid var(--line);z-index:6}
+  .btn{width:100%;border:none;border-radius:6px;padding:16px;font:600 15px Inter;cursor:pointer;background:var(--ink);color:#fff;display:flex;justify-content:center;gap:10px}
+  .btn.split{justify-content:space-between;padding:16px 22px}
+  .btn.dark{background:var(--ink);color:#fff}
+  .btn.outline{background:#fff;border:1.5px solid var(--ink)}
+  .btn:disabled{opacity:.4;cursor:default}
+
+  /* SHEET */
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:10px 10px 0 0;max-height:88%;overflow-y:auto;transform:translateY(100%);transition:transform .25s ease;z-index:21}
+  .sheet.open{transform:none}
+  .sheet .img{height:210px;background-size:cover;background-position:center;background-color:var(--soft);display:grid;place-items:center;font-size:70px}
+  .sheet .body{padding:18px 18px 120px}
+  .sheet h2{font-size:24px}
+  .opt-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px}
+  .opt-title b{font-size:15px}
+  .req{font-size:12px;color:var(--muted)}
+  .opt{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+  .radio{width:20px;height:20px;border-radius:50%;border:2px solid #aaa;margin-right:12px;flex-shrink:0}
+  .opt.on .radio{border:6px solid var(--ink)}
+  .opt .l{display:flex;align-items:center}
+  textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font:14px Inter;resize:none;height:70px}
+  .sheet .cta{position:sticky;bottom:0;display:flex;gap:12px;align-items:center}
+  .stepper{display:flex;align-items:center;gap:14px;border:1px solid #cfcfcf;border-radius:6px;padding:8px 14px}
+  .stepper button{border:none;background:none;font-size:20px;cursor:pointer}
+
+  /* CART / CHECKOUT */
+  .line{display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:center}
+  .line .th{width:56px;height:56px;border-radius:4px;background-size:cover;background-position:center;background-color:var(--soft);display:grid;place-items:center;font-size:26px;flex-shrink:0}
+  .line .mid{flex:1}
+  .line b{font-size:14px}
+  .line small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .mini{display:flex;align-items:center;gap:10px;font-weight:600}
+  .mini button{width:28px;height:28px;border-radius:4px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .sum{padding:16px 18px}
+  .sum div{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
+  .sum .tot{font-weight:700;font-size:16px;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+  .field{padding:0 18px;margin-top:16px}
+  .field label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+  .field input,.field select{width:100%;padding:14px;border:1px solid #cfcfcf;border-radius:8px;font:15px Inter;background:#fff}
+  .times{display:flex;gap:8px;overflow-x:auto;padding:0 18px}
+  .times button{border:1px solid #cfcfcf;background:#fff;border-radius:6px;padding:10px 14px;font:600 13px Inter;cursor:pointer;white-space:nowrap}
+  .times button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pay{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #cfcfcf;border-radius:6px;margin:0 18px 10px;cursor:pointer;font-size:14px}
+  .pay.on{border:2px solid var(--ink)}
+  .h3{font-size:15px;font-weight:700;padding:22px 18px 10px}
+  .reqlink{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:6px;padding:14px;cursor:pointer}
+  .reqlink b{font-size:14px;display:block}.reqlink span{font-size:13px;color:var(--muted)}
+  .rlist{padding:6px 18px}
+  .rrow{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .rrow .mid{flex:1}.rrow b{font-size:14px;display:block}.rrow span{font-size:13px;color:var(--muted)}
+  .rrow .addbtn{border:1px solid var(--ink);background:#fff;border-radius:6px;padding:7px 14px;font:600 13px Inter;cursor:pointer}
+  .thread{padding:0 18px}
+  .msg{max-width:80%;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.4;margin-bottom:8px}
+  .msg small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+  .msg.guest{background:var(--ink);color:#fff;margin-left:auto}.msg.guest small{color:rgba(255,255,255,.6)}
+  .msg.staff{background:var(--soft)}
+  .msgbox{display:flex;gap:8px;padding:6px 18px 0}
+  .msgbox input{flex:1;padding:12px;border:1px solid #cfcfcf;border-radius:6px;font:14px Inter}
+  .msgbox button{border:none;background:var(--ink);color:#fff;border-radius:6px;padding:0 16px;font:600 14px Inter;cursor:pointer}
+  .note{font-size:11px;color:var(--muted);text-align:center;padding:20px 18px}
+
+  /* TRACK */
+  .done-hero{background:var(--ink);color:#fff;padding:40px 22px 28px;text-align:center}
+  .done-hero .ck{width:56px;height:56px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);color:#fff;display:grid;place-items:center;margin:0 auto 16px}
+  .done-hero h1{font-size:28px}
+  .eta{font-size:42px;font-weight:700;margin-top:14px}
+  .track{padding:22px}
+  .tstep{display:flex;gap:14px;position:relative;padding-bottom:22px}
+  .tstep:not(:last-child)::after{content:"";position:absolute;left:10px;top:24px;bottom:2px;width:2px;background:var(--line)}
+  .tstep.done:not(:last-child)::after{background:var(--ok)}
+  .tdot{width:22px;height:22px;border-radius:50%;border:2px solid #cfcfcf;background:#fff;flex-shrink:0;z-index:1}
+  .tstep.done .tdot{background:var(--ok);border-color:var(--ok)}
+  .tstep.now .tdot{border-color:var(--ok);border-width:6px}
+  .tstep b{font-size:15px}.tstep p{font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- HOME -->
+<section class="screen active" id="home">
+  <div class="scroll">
+    <div class="hero">
+      <div class="row"><span class="hotelname">Courtyard Houston Downtown</span></div>
+      <div>
+        
+        <h1 class="serif">Order from The Bistro</h1>
+        <p>Pick up at the lobby counter or have it delivered anywhere in the hotel.</p>
+      </div>
+    </div>
+
+    <div class="section" id="activeWrap" style="display:none">
+      <div class="reqlink" onclick="openTrack()" style="border-color:var(--ink)"><div><b id="activeT">Your order</b><span id="activeS">Tap to track</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></div>
+    </div>
+
+    <div class="section">
+      <div class="mode" id="modeToggle">
+        <button data-m="pickup" class="on">Pickup<small>Ready in ~15 min · Free</small></button>
+        <button data-m="delivery">Delivery<small>Room, lobby, pool · $5</small></button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="info"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><div><b id="whereT">Pickup at The Bistro counter</b><span id="whereS">Lobby level · 916 Dallas St</span></div></div>
+      <div class="info"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b id="whenT">ASAP</b><span id="whenS">Today</span></div><a class="link" onclick="openTime()">Change</a></div>
+    </div>
+
+    <div class="section">
+      <h3 class="sh">Restaurants</h3>
+      <div class="outlets" id="outlets"></div>
+    </div>
+
+    <div class="section">
+      <h3 class="sh" style="margin-top:14px">Guest requests</h3>
+      <div class="reqlink" onclick="openOutlet('requests')"><div><b>Towels, toiletries, housekeeping</b><span>Complimentary items delivered to your room</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></div>
+    </div>
+
+    <div class="section">
+      <h3 class="sh" style="margin-top:14px">Staying at Residence Inn or SpringHill Suites?</h3>
+      <p class="muted" style="font-size:13px;line-height:1.45">You can order too. Select your hotel at checkout.</p>
+    </div>
+    <p class="note">Independent ordering service for The Bistro. Not operated by Marriott International.</p>
+  </div>
+  <div class="cta"><button class="btn" onclick="openOutlet('bistro')">Start order</button></div>
+</section>
+
+<!-- MENU -->
+<section class="screen" id="menu">
+  <div class="topbar"><button class="icon-btn" aria-label="Back" onclick="go('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="outletName">The Bistro</h2><span style="width:32px"></span></div>
+  <div class="scroll" id="menuScroll">
+    <div class="menuhead">
+      <h1 class="serif" id="outletTitle">The Bistro</h1>
+      <p class="muted" style="font-size:13px;margin:4px 0 14px" id="outletMeta"></p>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="cta" id="bagBar" style="display:none"><button class="btn split dark" onclick="go('bag')"><span id="bagCount">View bag</span><span id="bagTotal"></span></button></div>
+</section>
+
+<!-- BAG -->
+<section class="screen" id="bag">
+  <div class="topbar"><button class="icon-btn" aria-label="Back" onclick="go('menu')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Your bag</h2><span style="width:32px"></span></div>
+  <div class="scroll">
+    <div class="info" style="padding:14px 18px"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div><div><b id="bagMode">Pickup · ASAP</b><span>The Bistro</span></div><a class="link" onclick="go('home')">Change</a></div>
+    <div id="lines"></div>
+    <div id="extrasWrap"><div class="h3">Extras</div>
+    <div class="pay on" id="utensils" onclick="this.classList.toggle('on')">Include utensils and napkins</div></div>
+    <div class="sum" id="sum"></div>
+  </div>
+  <div class="cta"><button class="btn" onclick="go('checkout')">Checkout</button></div>
+</section>
+
+<!-- CHECKOUT -->
+<section class="screen" id="checkout">
+  <div class="topbar"><button class="icon-btn" aria-label="Back" onclick="go('bag')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Checkout</h2><span style="width:32px"></span></div>
+  <div class="scroll">
+    <div class="h3">Guest details</div>
+    <div class="field"><label>Full name</label><input id="fName" placeholder="First and last name" autocomplete="name"></div>
+    <div class="field"><label>Hotel</label><select id="fHotel"><option>Courtyard Houston Downtown</option><option>Residence Inn Houston Downtown</option><option>SpringHill Suites Houston Downtown</option><option>Event / day guest</option></select></div>
+    <div class="field"><label>Room number</label><input id="fRoom" placeholder="e.g. 1214" inputmode="numeric"></div>
+    <div class="field"><label>Mobile number</label><input id="fPhone" placeholder="(713) 555-0100" type="tel" autocomplete="tel"></div>
+
+    <div id="locWrap"><div class="h3">Deliver to</div>
+    <div class="times" id="locs"></div>
+    <div class="field" id="locDetailWrap"><label>Location details</label><input id="fLocDetail" placeholder="e.g. Salon B, or by the pool bar"></div></div>
+
+    <div class="h3" id="timeH">Pickup time</div>
+    <div class="times" id="times"></div>
+
+    <div id="payWrap"><div class="h3">Payment</div>
+    <div class="pay on" data-pay="room" onclick="selPay(this)">Charge to my room</div>
+    <div class="pay" data-pay="pickup" onclick="selPay(this)">Pay at pickup or on delivery</div></div>
+    <p id="err" style="color:#b3261e;font-size:13px;padding:6px 18px 0;display:none"></p>
+
+    <div id="tipWrap"><div class="h3">Tip</div>
+    <div class="times" id="tips"></div></div>
+    <div class="sum" id="sum2"></div>
+  </div>
+  <div class="cta"><button class="btn" id="placeBtn" onclick="place()">Place order</button></div>
+</section>
+
+<!-- TRACK -->
+<section class="screen" id="track">
+  <div class="scroll">
+    <div class="done-hero">
+      <div class="ck"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div style="font-size:13px;opacity:.7" id="orderNo">Order</div>
+      <h1 class="serif" id="doneTitle">Order placed</h1>
+      <div class="eta" id="eta">12:45 PM</div>
+      <p style="opacity:.8;font-size:14px" id="etaSub">Estimated pickup</p>
+    </div>
+    <div class="track" id="trackSteps"></div>
+    <div class="h3" style="padding-top:0">Messages</div>
+    <div id="thread" class="thread"></div>
+    <div class="msgbox"><input id="msgIn" placeholder="Message the hotel about this order" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">Send</button></div>
+    <div style="height:18px"></div>
+    <div style="padding:0 22px"><button class="btn outline" onclick="reset()">Back to the menu</button></div>
+    <p class="note">This page updates automatically. Questions about your order: call the front desk.</p>
+  </div>
+</section>
+
+<!-- ITEM SHEET -->
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"></div>
+
+</div>
+
+<script>
+const U = id => `https://images.unsplash.com/${id}?w=500&q=60`;
+const OUTLETS = {
+  bistro:{name:"The Bistro", meta:"Breakfast 6–10 AM weekdays, 7–11 AM weekends · Dinner 5–10 PM", img:U("photo-1517248135467-4c7edcad34c4"), open:true,
+    menu:{
+      "Breakfast":[
+        {n:"Bistro Breakfast Sandwich",d:"Scrambled egg, aged cheddar and your choice of bacon or turkey sausage on a toasted brioche bun.",p:9.5,img:U("photo-1525351484163-7529414344d8"),opts:{"Protein":["Applewood bacon","Turkey sausage","No meat"]}},
+        {n:"Buttermilk Pancakes",d:"Three pancakes with maple syrup and whipped butter.",p:10,img:U("photo-1567620905732-2d1ec7ab7445"),opts:{"Add‑on":["None","Blueberries +$1.50","Chocolate chips +$1"]}},
+        {n:"Greek Yogurt Parfait",d:"Vanilla Greek yogurt, house granola, honey and seasonal berries.",p:7,img:U("photo-1488477181946-6428a0291777")},
+        {n:"Avocado Toast",d:"Toasted sourdough, smashed avocado, chili flake and a soft‑cooked egg.",p:11,img:U("photo-1588137378633-dea1336ce1e2"),opts:{"Egg":["Soft‑cooked","Fried","No egg"]}}],
+      "Dinner":[
+        {n:"Bistro Burger",d:"Half‑pound patty, cheddar, lettuce, tomato and house sauce. Served with fries.",p:16,img:U("photo-1568901346375-23c9450c58cd"),opts:{"Temperature":["Medium","Medium well","Well done"],"Side":["Fries","Side salad","Sweet potato fries +$2"]}},
+        {n:"Chicken Flatbread",d:"Grilled chicken, basil pesto, mozzarella and roasted tomato.",p:14,img:U("photo-1513104890138-7c749659a591")},
+        {n:"Southwest Cobb Salad",d:"Chicken, corn, black beans, avocado, egg and chipotle ranch.",p:13.5,img:U("photo-1512621776951-a57141f2eefd"),opts:{"Dressing":["Chipotle ranch","Balsamic","On the side"]}},
+        {n:"Seared Salmon Bowl",d:"Salmon, jasmine rice, greens, cucumber and citrus glaze.",p:19,img:U("photo-1467003909585-2f8a72700288")}],
+      "Drinks":[
+        {n:"Latte",d:"Hot or iced, 16 oz.",p:5.5,img:U("photo-1461023058943-07fcbe16d735"),opts:{"Style":["Hot","Iced"],"Milk":["Whole","Oat +$0.75","Almond +$0.75"]}},
+        {n:"Fresh Orange Juice",d:"12 oz.",p:4.5,img:U("photo-1600271886742-f049cd451bba")},
+        {n:"Local Craft Beer",d:"A rotating Houston brewery pick. 21+ only, ID checked at pickup.",p:7,img:U("photo-1535958636474-b021ee887b13")},
+        {n:"House Red or White Wine",d:"Glass. 21+ only, ID checked at pickup.",p:9,img:U("photo-1510812431401-41d2bd2722f3"),opts:{"Wine":["Cabernet","Chardonnay"]}}]
+    }},
+  market:{name:"The Market", meta:"Open 24 hours · Grab‑and‑go snacks & essentials", img:U("photo-1604719312566-8912e9227c6a"), open:true,
+    menu:{
+      "Snacks":[
+        {n:"Fruit Cup",d:"Seasonal cut fruit.",p:4,img:U("photo-1490474418585-ba9bad8fd0ea")},
+        {n:"Cheese & Cracker Box",d:"Cheddar, brie, crackers and almonds.",p:8,img:U("photo-1452195100486-9cc805987862")},
+        {n:"Kettle Chips",d:"Sea salt, 2 oz.",p:2.5,img:U("photo-1566478989037-eec170784d0b")}],
+      "Beverages":[
+        {n:"Bottled Water",d:"Still or sparkling.",p:2.5,img:U("photo-1548839140-29a749e1cf4d"),opts:{"Type":["Still","Sparkling"]}},
+        {n:"Soda",d:"20 oz bottle.",p:3,img:U("photo-1622483767028-3f66f32aef97")}],
+    }},
+  requests:{name:"Guest Requests", kind:"request", meta:"Complimentary · delivered to your room", img:"",
+    menu:{
+      "Bath":[
+        {n:"Extra towels",d:"Bath towel, hand towel and washcloth set.",p:0},
+        {n:"Toiletry kit",d:"Shampoo, conditioner, body wash and lotion.",p:0},
+        {n:"Toothbrush and toothpaste",d:"",p:0},
+        {n:"Shaving kit",d:"Razor and shaving cream.",p:0}],
+      "Bedding":[
+        {n:"Extra pillows",d:"",p:0},
+        {n:"Extra blanket",d:"",p:0},
+        {n:"Crib",d:"Set up in your room.",p:0}],
+      "Room":[
+        {n:"Housekeeping service",d:"Room refresh at a time that suits you.",p:0},
+        {n:"Iron and ironing board",d:"",p:0},
+        {n:"Phone charger",d:"Loaner, USB‑C or Lightning.",p:0},
+        {n:"Coffee and tea restock",d:"",p:0}]
+    }}
+};
+const LOCS=["Guest room","Lobby","Pool deck","Meeting room"];
+
+let state={mode:"pickup",outlet:"bistro",cat:null,bag:[],time:"ASAP",tip:"15%",sheet:null,location:"Guest room",current:null};
+const isReq=()=>OUTLETS[state.outlet].kind==="request";
+const $=id=>document.getElementById(id), money=n=>"$"+n.toFixed(2);
+const imgStyle=src=>src?`style="background-image:url('${src}')"`:"";
+
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');render()}
+function openOutlet(k){
+  if(state.bag.length&&k!==state.outlet){if(!confirm("Your bag has items from "+OUTLETS[state.outlet].name+". Start a new bag?"))return;state.bag=[]}
+  state.outlet=k;state.cat=Object.keys(OUTLETS[k].menu)[0];go('menu')}
+function addReq(i,d){const it=OUTLETS.requests.menu[state.cat][i];const l=state.bag.find(x=>x.n===it.n);
+  if(l){l.q+=d;if(l.q<=0)state.bag.splice(state.bag.indexOf(l),1)}else if(d>0)state.bag.push({n:it.n,img:"",mods:"",note:"",price:0,q:1});render()}
+function openTime(){go('checkout');setTimeout(()=>$('timeH').scrollIntoView({behavior:'smooth'}),50)}
+
+document.querySelectorAll('#modeToggle button').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;render()});
+
+function totals(){
+  const sub=state.bag.reduce((s,l)=>s+l.price*l.q,0), n=state.bag.reduce((s,l)=>s+l.q,0);
+  if(isReq())return {sub:0,n,fee:0,tax:0,tip:0,total:0};
+  const fee=state.mode==="delivery"&&n?5:0, tax=sub*.0825, pct=parseFloat(state.tip)||0, tip=sub*pct/100;
+  return {sub,n,fee,tax,tip,total:sub+fee+tax+tip};
+}
+function sumHTML(withTip){const t=totals();if(isReq())return `<div class="tot"><span>Total</span><span>Complimentary</span></div>`;return `<div><span>Subtotal</span><span>${money(t.sub)}</span></div>
+  <div><span>${state.mode==="delivery"?"Delivery fee":"Pickup"}</span><span>${t.fee?money(t.fee):"Free"}</span></div>
+  <div><span>Tax</span><span>${money(t.tax)}</span></div>${withTip?`<div><span>Tip (${state.tip})</span><span>${money(t.tip)}</span></div>`:""}
+  <div class="tot"><span>Total</span><span>${money(withTip?t.total:t.total-t.tip)}</span></div>`}
+
+/* item sheet */
+function openItem(i){
+  const it=OUTLETS[state.outlet].menu[state.cat][i];
+  state.sheet={it,q:1,sel:Object.fromEntries(Object.entries(it.opts||{}).map(([k,v])=>[k,0]))};
+  drawSheet();$('scrim').style.display='block';requestAnimationFrame(()=>$('sheet').classList.add('open'));
+}
+function optPrice(s){let x=0;for(const k in s.sel){const m=s.it.opts[k][s.sel[k]].match(/\+\$([\d.]+)/);if(m)x+=+m[1]}return x}
+function drawSheet(){
+  const s=state.sheet,it=s.it,unit=it.p+optPrice(s);
+  $('sheet').innerHTML=`<div class="img" ${imgStyle(it.img)}></div>
+  <div class="body"><h2 class="serif">${it.n}</h2><p style="font-weight:600;margin:6px 0">${money(it.p)}</p><p class="muted" style="font-size:14px;line-height:1.45">${it.d}</p>
+  ${Object.entries(it.opts||{}).map(([k,v])=>`<div class="opt-title"><b>${k}</b><span class="req">Required</span></div>
+    ${v.map((o,j)=>`<div class="opt ${s.sel[k]===j?'on':''}" onclick="state.sheet.sel['${k}']=${j};drawSheet()"><span class="l"><span class="radio"></span>${o}</span></div>`).join('')}`).join('')}
+  <div class="opt-title"><b>Special instructions</b></div><textarea id="note" placeholder="Allergies, no onions, extra napkins…"></textarea></div>
+  <div class="cta"><div class="stepper"><button onclick="state.sheet.q=Math.max(1,state.sheet.q-1);drawSheet()">−</button><b>${s.q}</b><button onclick="state.sheet.q++;drawSheet()">+</button></div>
+  <button class="btn" style="flex:1" onclick="addToBag()">Add · ${money(unit*s.q)}</button></div>`;
+}
+function closeSheet(){$('sheet').classList.remove('open');$('scrim').style.display='none'}
+function addToBag(){
+  const s=state.sheet, mods=Object.entries(s.sel).map(([k,j])=>s.it.opts[k][j]).join(", ");
+  const ex=state.bag.find(l=>l.n===s.it.n&&l.mods===mods);
+  const note=($('note')||{}).value||'';
+  if(ex&&!note)ex.q+=s.q;else state.bag.push({n:s.it.n,img:s.it.img,mods,note,price:s.it.p+optPrice(s),q:s.q});
+  closeSheet();render();
+}
+function chg(i,d){state.bag[i].q+=d;if(state.bag[i].q<=0)state.bag.splice(i,1);if(!state.bag.length)go('menu');else render()}
+function selPay(el){[...document.querySelectorAll('#checkout .pay')].forEach(p=>p.classList.remove('on'));el.classList.add('on')}
+
+function render(){
+  const req=isReq(), del=req||state.mode==="delivery";
+  const locLabel=state.location==="Guest room"?"your room":state.location.toLowerCase();
+  document.querySelectorAll('#modeToggle button').forEach(b=>b.classList.toggle('on',b.dataset.m===state.mode));
+  $('whereT').textContent=state.mode==="delivery"?"Deliver to "+locLabel:"Pickup at The Bistro counter";
+  $('whereS').textContent=state.mode==="delivery"?"Choose room, lobby, pool deck or meeting room at checkout":"Lobby level · 916 Dallas St";
+  $('whenT').textContent=state.time==="ASAP"?"ASAP":state.time;
+  $('whenS').textContent=state.time==="ASAP"?(del?"About 30 min":"About 15 min"):"Scheduled";
+
+  $('outlets').innerHTML=Object.entries(OUTLETS).filter(([k,o])=>!o.kind).map(([k,o])=>`<div class="outlet" onclick="openOutlet('${k}')"><div class="img" ${imgStyle(o.img)}></div><div class="t"><b>${o.name}</b><div class="status open">Open</div><div class="muted" style="font-size:12px;margin-top:3px">${o.meta}</div></div></div>`).join('');
+
+  const o=OUTLETS[state.outlet]; if(!state.cat)state.cat=Object.keys(o.menu)[0];
+  $('outletName').textContent=o.name;$('outletTitle').textContent=o.name;$('outletMeta').textContent=o.meta;
+  $('cats').innerHTML=Object.keys(o.menu).map(c=>`<button class="${c===state.cat?'on':''}" onclick="state.cat='${c}';render()">${c}</button>`).join('');
+  $('grid').className=req?"rlist":"grid";
+  $('grid').innerHTML=req?o.menu[state.cat].map((it,i)=>{const q=(state.bag.find(l=>l.n===it.n)||{}).q||0;
+    return `<div class="rrow"><div class="mid"><b>${it.n}</b>${it.d?`<span>${it.d}</span>`:""}</div>${q?`<div class="mini"><button onclick="addReq(${i},-1)">−</button>${q}<button onclick="addReq(${i},1)">+</button></div>`:`<button class="addbtn" onclick="addReq(${i},1)">Add</button>`}</div>`}).join(''):o.menu[state.cat].map((it,i)=>{const q=state.bag.filter(l=>l.n===it.n).reduce((s,l)=>s+l.q,0);
+    return `<div class="tile" onclick="openItem(${i})"><div class="img" ${imgStyle(it.img)}>${q?`<span class="inc">${q}</span>`:`<span class="plus">+</span>`}</div><b>${it.n}</b><span>${money(it.p)}</span></div>`}).join('');
+
+  const t=totals();
+  $('bagBar').style.display=t.n?'block':'none';
+  $('bagCount').textContent=req?`Review request (${t.n})`:`View bag (${t.n})`;$('bagTotal').textContent=req?"":money(t.sub);
+
+  $('bagMode').textContent=req?`Delivered to your room · ${state.time}`:`${del?"Delivery":"Pickup"} · ${state.time}`;
+  $('extrasWrap').style.display=req?'none':'block';$('payWrap').style.display=req?'none':'block';$('tipWrap').style.display=req?'none':'block';
+  $('locWrap').style.display=(del&&!req)?'block':'none';$('locDetailWrap').style.display=state.location==="Lobby"||state.location==="Guest room"?'none':'block';
+  $('locs').innerHTML=LOCS.map(x=>`<button class="${x===state.location?'on':''}" onclick="state.location='${x}';render()">${x}</button>`).join('');
+  $('lines').innerHTML=state.bag.map((l,i)=>`<div class="line"><div class="th" ${imgStyle(l.img)}></div><div class="mid"><b>${l.n}</b>${l.mods?`<small>${l.mods}</small>`:""}${l.note?`<small>“${l.note}”</small>`:""}${req?"":`<small>${money(l.price*l.q)}</small>`}</div><div class="mini"><button onclick="chg(${i},-1)">−</button>${l.q}<button onclick="chg(${i},1)">+</button></div></div>`).join('');
+  $('sum').innerHTML=sumHTML(false);$('sum2').innerHTML=sumHTML(true);
+
+  $('timeH').textContent=del?"Delivery time":"Pickup time";
+  $('times').innerHTML=["ASAP","Today 6:30 PM","Today 7:00 PM","Today 7:30 PM","Tomorrow 7:00 AM","Tomorrow 7:30 AM","Tomorrow 8:00 AM"].map(x=>`<button class="${x===state.time?'on':''}" onclick="state.time='${x}';render()">${x}</button>`).join('');
+  $('tips').innerHTML=["0%","10%","15%","20%"].map(x=>`<button class="${x===state.tip?'on':''}" onclick="state.tip='${x}';render()">${x}</button>`).join('');
+  $('placeBtn').textContent=req?"Send request":`Place order · ${money(t.total)}`;
+}
+
+let poll=null;
+async function place(){
+  const err=$('err'), btn=$('placeBtn'), req=isReq();
+  const guest={name:$('fName').value,hotel:$('fHotel').value,room:$('fRoom').value,phone:$('fPhone').value};
+  if(!guest.name.trim()||!guest.room.trim()){err.textContent="Please enter your name and room number.";err.style.display='block';return}
+  err.style.display='none';btn.disabled=true;btn.textContent=req?"Sending…":"Placing order…";
+  try{
+    const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      type:req?"request":"order",location:req?"Guest room":state.location,
+      locationDetail:$('fLocDetail').value,
+      outlet:OUTLETS[state.outlet].name,mode:req?"delivery":state.mode,time:state.time,tipPct:parseFloat(state.tip)||0,
+      payment:document.querySelector('#checkout .pay.on').dataset.pay,utensils:$('utensils').classList.contains('on'),guest,
+      items:state.bag.map(l=>({name:l.n,mods:l.mods,note:l.note,qty:l.q,price:l.price}))})});
+    const o=await r.json(); if(!r.ok)throw new Error(o.error||"Something went wrong");
+    localStorage.setItem('bistroOrder',o.id);
+    state.bag=[];showTrack(o,true);
+  }catch(e){err.textContent=e.message+" Please try again.";err.style.display='block'}
+  finally{btn.disabled=false;render()}
+}
+function activeBar(o){
+  const on=o&&!["completed","canceled"].includes(o.status);
+  $('activeWrap').style.display=on?'':'none'; if(!on)return;
+  const req=o.type==="request", lbl={received:"Received",preparing:req?"In progress":"Preparing",ready:o.mode==="delivery"?"On the way":"Ready for pickup"}[o.status]||"";
+  $('activeT').textContent=(req?"Request #":"Order #")+o.number+" · "+lbl;
+  $('activeS').textContent="Track your "+(req?"request":"order")+" and message the hotel";
+}
+function openTrack(){if(state.current)showTrack(state.current,true)}
+function showTrack(o,open){
+  state.current=o; activeBar(o);
+  if(["completed","canceled"].includes(o.status))localStorage.removeItem('bistroOrder');
+  const del=o.mode==="delivery", req=o.type==="request";
+  $('orderNo').textContent=(req?"Request #":"Order #")+o.number; $('doneTitle').textContent=req?"Request sent":"Order placed";
+  const placed=new Date(o.createdAt), d=new Date(placed.getTime()+(del?30:15)*60000);
+  $('eta').textContent=o.time==="ASAP"?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):o.time.replace(/^(Today|Tomorrow) /,"");
+  $('etaSub').textContent=(o.time.startsWith("Tomorrow")?"Tomorrow · ":"")+(del?"Estimated delivery to "+(!o.location||o.location==="Guest room"?"room "+o.room:o.location.toLowerCase()):"Estimated pickup at The Bistro counter");
+  const order=["received","preparing","ready","completed"], idx=order.indexOf(o.status);
+  const steps=req?[["Request received","The front desk has your request"],["In progress","We're getting your items together"],["On the way","Our team is bringing it to your room"],["Delivered",""]]:
+    [["Order received","The Bistro has your order"],["Preparing","Your order is being prepared"],
+    del?["On the way","Our team is bringing it to you"]:["Ready for pickup","Head to The Bistro counter, lobby level"],
+    del?["Delivered",""]:["Picked up",""]];
+  $('trackSteps').innerHTML=o.status==="canceled"?'<div class="tstep"><span class="tdot" style="border-color:#b3261e"></span><div><b>Order canceled</b><p>Please call the front desk with any questions.</p></div></div>':
+    steps.map(([b,p],i)=>`<div class="tstep ${i<idx||o.status==='completed'?'done':i===idx?'now':''}"><span class="tdot"></span><div><b>${b}</b><p>${p}</p></div></div>`).join('');
+  const th=$('thread');
+  th.innerHTML=(o.messages||[]).length?o.messages.map(m=>`<div class="msg ${m.from}">${esc(m.text)}<small>${m.from==="staff"?"Hotel":"You"} · ${new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</small></div>`).join(''):'<p class="muted" style="font-size:13px">Questions or changes? Send the hotel a message.</p>';
+  if(open&&document.querySelector('.screen.active').id!=='track')go('track');
+  clearInterval(poll);
+  if(!["completed","canceled"].includes(o.status))poll=setInterval(async()=>{
+    try{const r=await fetch('/api/orders/'+o.id);if(r.ok){const n=await r.json();if(n.status!==o.status||n.updatedAt!==o.updatedAt)showTrack(n)}}catch{}
+  },3000);
+}
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function sendMsg(){
+  const t=$('msgIn').value.trim(); if(!t||!state.current)return;
+  $('msgIn').value="";
+  try{const r=await fetch('/api/orders/'+state.current.id+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from:'guest',text:t})});
+    if(r.ok)showTrack(await r.json())}catch{}
+}
+function reset(){state.bag=[];state.time="ASAP";go('home')}
+render();
+if(location.hash==='#requests')openOutlet('requests');
+(async()=>{const id=localStorage.getItem('bistroOrder');if(!id)return;
+  try{const r=await fetch('/api/orders/'+id);if(r.status===404)localStorage.removeItem('bistroOrder');if(r.ok){const o=await r.json();showTrack(o)}}catch{}})();
+</script>
+</body>
+</html>
