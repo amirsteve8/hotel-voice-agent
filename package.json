@@ -1,0 +1,7 @@
+{
+  "name": "bistro-mobile-dining",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Online ordering & pickup/room delivery for The Bistro, Courtyard Houston Downtown",
+  "scripts": { "start": "node server.js" }
+}
